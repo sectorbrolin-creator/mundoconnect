@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MundoConnect – Convierte comentarios de Instagram en ventas por WhatsApp</title>
+<meta name="description" content="Detecta quién quiere comprar en tus comentarios de Instagram y envíale la info por DM con un botón directo a tu WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1226;--card:#161c38;--line:#262e55;--tx:#eef0fa;--mut:#9aa3c7;--ac:#ff5d8f;--ac2:#ffb36b;--ok:#3fe0a5;--r:16px}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.logo{font-family:'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-.02em}
+a{color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:5;background:rgba(13,18,38,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
+.logo{font-weight:800;font-size:19px;text-decoration:none}
+.logo b{color:var(--ac)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:14px 22px;font:600 16px Inter,sans-serif;cursor:pointer;text-decoration:none;min-height:48px}
+.btn.p{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#240a14}
+.btn.g{background:transparent;color:var(--tx);border:1px solid var(--line)}
+.btn.s{padding:8px 16px;min-height:38px;font-size:14px}
+.btn.w{width:100%}
+:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
+.hero{padding:36px 0 28px}
+h1{font-size:clamp(32px,9vw,46px);line-height:1.08;font-weight:800}
+.hero p{color:var(--mut);margin:16px 0 24px;font-size:17px}
+.hero .btn{margin-bottom:10px}
+.note{font-size:13px;color:var(--mut)}
+/* demo */
+.demo{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:28px 0}
+.cm{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;font-size:14px}
+.av{flex:none;width:32px;height:32px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:13px;font-weight:600}
+.bub{background:#0d1226;border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.bub small{display:block;color:var(--mut);font-size:12px}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:2px 10px;margin-top:6px}
+.tag.y{background:rgba(63,224,165,.15);color:var(--ok)}
+.tag.n{background:rgba(154,163,199,.15);color:var(--mut)}
+.dm{margin-left:42px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#240a14;border-radius:14px;padding:10px 12px;font-size:14px}
+.dm span{display:block;margin-top:8px;background:#240a14;color:#fff;border-radius:10px;padding:8px;text-align:center;font-weight:600}
+section{padding:28px 0}
+h2{font-size:28px;line-height:1.15;margin-bottom:18px;font-weight:700}
+.steps{list-style:none;padding:0;display:grid;gap:12px}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.steps h3{font-size:18px;margin-bottom:4px}
+.steps p{color:var(--mut);font-size:15px}
+.price{background:var(--card);border:1px solid var(--ac);border-radius:20px;padding:24px;text-align:center}
+.price .n{font:800 56px 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em}
+.price .n small{font:500 18px Inter,sans-serif;color:var(--mut)}
+.price ul{list-style:none;padding:0;margin:18px 0;text-align:left;display:grid;gap:8px}
+.price li::before{content:"✓ ";color:var(--ok);font-weight:700}
+.pay{color:var(--mut);font-size:14px;margin-top:12px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+summary{font-weight:600;cursor:pointer}
+details p{color:var(--mut);margin-top:8px;font-size:15px}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mut);font-size:13px;text-align:center}
+/* modal auth */
+.ov{position:fixed;inset:0;background:rgba(5,8,20,.8);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.ov.on{display:flex}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;width:100%;max-width:560px;padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto}
+.tabs{display:flex;background:var(--bg);border-radius:12px;padding:4px;margin:14px 0 18px}
+.tabs button{flex:1;border:0;background:transparent;color:var(--mut);padding:10px;border-radius:9px;font:600 15px Inter,sans-serif;cursor:pointer}
+.tabs button.on{background:var(--line);color:var(--tx)}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 6px}
+input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:14px;font:16px Inter,sans-serif}
+.msg{margin-top:12px;font-size:14px;min-height:20px}
+.msg.e{color:#ff8a8a}.msg.o{color:var(--ok)}
+.x{float:right;background:none;border:0;color:var(--mut);font-size:26px;cursor:pointer;line-height:1}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <a class="logo" href="#">Mundo<b>Connect</b></a>
+  <button class="btn g s" data-open="login">Entrar</button>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>Cada “¿precio?” en tu Instagram, convertido en un chat de WhatsApp.</h1>
+    <p>MundoConnect lee los comentarios de tus publicaciones y Reels, detecta quién quiere comprar y le escribe por DM con un botón directo a tu WhatsApp.</p>
+    <button class="btn p w" data-open="signup">Probar 7 días gratis</button>
+    <p class="note">Sin tarjeta. Después $15 USD/mes. Cancela cuando quieras.</p>
+  </div>
+
+  <div class="demo" aria-label="Ejemplo de cómo funciona">
+    <div class="cm"><div class="av">M</div><div class="bub"><small>@maria_g</small>¿Precio? 😍<br><span class="tag y">Quiere comprar</span></div></div>
+    <div class="cm"><div class="av">J</div><div class="bub"><small>@juan.r</small>🔥🔥🔥<br><span class="tag n">Ignorado</span></div></div>
+    <div class="cm"><div class="av" style="background:var(--ac);color:#240a14">T</div><div class="bub"><small>@tu_tienda</small>¡Hola! Te acabo de enviar la info al privado 📩</div></div>
+    <div class="dm">Hola María, el vestido azul cuesta $25 y hay tallas S–L.
+      <span>Hablar por WhatsApp</span></div>
+  </div>
+
+  <section>
+    <h2>Así funciona</h2>
+    <ol class="steps">
+      <li><h3>Conectas tu Instagram</h3><p>Con el acceso oficial de Meta. Tú mantienes el control de tu cuenta.</p></li>
+      <li><h3>Cargas tus productos y precios</h3><p>La IA responde solo con lo que tú le indiques.</p></li>
+      <li><h3>La IA filtra los comentarios</h3><p>Entiende “info”, “disponible?”, “dónde están?” y deja pasar emojis y spam.</p></li>
+      <li><h3>Tú cierras la venta</h3><p>El cliente llega a tu WhatsApp con el mensaje ya escrito.</p></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Un solo plan</h2>
+    <div class="price">
+      <div class="n">$15<small> USD/mes</small></div>
+      <ul>
+        <li>7 días de prueba gratis</li>
+        <li>Comentarios ilimitados</li>
+        <li>Respuesta pública + DM automático</li>
+        <li>Estadísticas de clientes potenciales</li>
+      </ul>
+      <button class="btn p w" data-open="signup">Crear mi cuenta</button>
+      <p class="pay">Pagas con Binance Pay (USDT) o AirTM (AirUSD).</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Preguntas frecuentes</h2>
+    <details><summary>¿Necesito una cuenta especial de Instagram?</summary><p>Sí: una cuenta profesional (negocio o creador) vinculada a una página de Facebook.</p></details>
+    <details><summary>¿La IA puede inventar precios?</summary><p>No. Solo usa los productos y precios que tú configuras en tu panel.</p></details>
+    <details><summary>¿Cómo pago?</summary><p>Transfieres por Binance Pay o AirTM, subes tu comprobante y activamos tu plan.</p></details>
+  </section>
+</main>
+
+<footer><div class="wrap">© 2026 MundoConnect · No afiliado a Meta ni a Instagram.</div></footer>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ttl">
+  <div class="sheet">
+    <button class="x" id="close" aria-label="Cerrar">×</button>
+    <h2 id="ttl" style="margin:0">Bienvenido</h2>
+    <div class="tabs">
+      <button id="t-signup" data-tab="signup">Crear cuenta</button>
+      <button id="t-login" data-tab="login">Entrar</button>
+    </div>
+    <div id="f-name"><label for="name">Nombre de tu tienda</label><input id="name" autocomplete="organization" placeholder="Ej. Moda Luna"></div>
+    <label for="email">Correo</label><input id="email" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com">
+    <label for="pass">Contraseña</label><input id="pass" type="password" autocomplete="current-password" placeholder="Mínimo 8 caracteres">
+    <button class="btn p w" id="go" style="margin-top:18px">Continuar</button>
+    <button class="btn g w s" id="forgot" style="margin-top:10px;border:0">Olvidé mi contraseña</button>
+    <div class="msg" id="msg" role="status"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ====== CONFIGURA ESTOS DOS VALORES (Supabase > Project Settings > API) ====== */
+const SUPABASE_URL = "PEGA_AQUI_TU_PROJECT_URL";
+const SUPABASE_ANON_KEY = "PEGA_AQUI_TU_ANON_PUBLIC_KEY";
+/* =============================================================================== */
+
+const $ = id => document.getElementById(id);
+let mode = "signup", sb = null;
+try { sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch (e) {}
+
+function setMode(m){
+  mode = m;
+  $("t-signup").classList.toggle("on", m==="signup");
+  $("t-login").classList.toggle("on", m==="login");
+  $("f-name").style.display = m==="signup" ? "block" : "none";
+  $("forgot").style.display = m==="login" ? "flex" : "none";
+  $("go").textContent = m==="signup" ? "Empezar prueba gratis" : "Entrar a mi panel";
+  $("pass").autocomplete = m==="signup" ? "new-password" : "current-password";
+  say("");
+}
+function say(t, ok){ const m=$("msg"); m.textContent=t; m.className="msg "+(t?(ok?"o":"e"):""); }
+function open(m){ setMode(m); $("ov").classList.add("on"); }
+function close(){ $("ov").classList.remove("on"); }
+
+document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => open(b.dataset.open));
+document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => setMode(b.dataset.tab));
+$("close").onclick = close;
+$("ov").onclick = e => { if (e.target === $("ov")) close(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+
+$("go").onclick = async () => {
+  if (!sb) return say("Falta configurar Supabase en el código (SUPABASE_URL y SUPABASE_ANON_KEY).");
+  const email = $("email").value.trim(), password = $("pass").value, name = $("name").value.trim();
+  if (!email || password.length < 8) return say("Escribe tu correo y una contraseña de al menos 8 caracteres.");
+  if (mode === "signup" && !name) return say("Escribe el nombre de tu tienda.");
+  $("go").disabled = true; say("Un momento…", true);
+  try {
+    if (mode === "signup") {
+      const { data, error } = await sb.auth.signUp({ email, password,
+        options: { data: { store_name: name }, emailRedirectTo: location.origin + "/panel.html" } });
+      if (error) throw error;
+      if (data.session) location.href = "/panel.html";
+      else say("Cuenta creada. Revisa tu correo y confirma tu cuenta para entrar.", true);
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      location.href = "/panel.html";
+    }
+  } catch (err) {
+    const t = (err.message || "").toLowerCase();
+    say(t.includes("invalid login") ? "Correo o contraseña incorrectos." :
+        t.includes("already") ? "Ese correo ya tiene cuenta. Usa “Entrar”." :
+        "No se pudo completar. Intenta de nuevo.");
+  } finally { $("go").disabled = false; }
+};
+
+$("forgot").onclick = async () => {
+  const email = $("email").value.trim();
+  if (!sb || !email) return say("Escribe tu correo arriba y vuelve a tocar este botón.");
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + "/panel.html" });
+  say(error ? "No se pudo enviar el correo." : "Te enviamos un enlace para cambiar tu contraseña.", !error);
+};
+
+/* Si ya hay sesión, ir directo al panel */
+if (sb) sb.auth.getSession().then(({ data }) => { if (data.session) $("go") && (document.querySelector("header .btn").textContent = "Mi panel", document.querySelector("header .btn").onclick = () => location.href = "/panel.html"); });
+</script>
+</body>
+</html>
