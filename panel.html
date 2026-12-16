@@ -175,7 +175,7 @@ $("out").onclick = async () => { await sb.auth.signOut(); location.href = "/"; }
   if (error || !data) { $("hello").textContent = "No encontramos tu tienda. Cierra sesión y vuelve a entrar."; return; }
   store = data;
   $("hello").textContent = "Hola, " + store.name;
-  renderBanner(); fillSettings(); loadStats(); loadProducts();
+  renderBanner(); fillSettings(); loadStats(); loadProducts(); handleIgReturn();
 })();
 
 /* ---------- Plan ---------- */
@@ -205,8 +205,8 @@ async function loadStats(){
   $("s-ana").textContent = s.analyzed ?? 0;
   $("s-7").textContent = s.intents_7d ?? 0;
   $("ig-s").textContent = store.ig_connected ? "Conectado: @" + (store.ig_username||"") : "Sin conectar";
-  $("ig-b").textContent = store.ig_connected ? "Listo" : "Conectar";
-  $("ig-b").disabled = true;
+  $("ig-b").textContent = store.ig_connected ? "Reconectar" : "Conectar";
+  $("ig-b").disabled = false;
   const { data:l } = await sb.from("leads").select("*").eq("is_intent",true).order("created_at",{ascending:false}).limit(10);
   const box = $("leads"); box.textContent = "";
   if (!l || !l.length) { box.append(el("div","empty","Aún no hay clientes potenciales. Cuando conectes Instagram aparecerán aquí.")); return; }
@@ -217,7 +217,31 @@ async function loadStats(){
     box.append(r);
   });
 }
-$("ig-b").onclick = () => toast("La conexión con Instagram llega en la Fase 3");
+$("ig-b").onclick = async () => {
+  const b = $("ig-b"); b.disabled = true;
+  try {
+    const { data:{ session } } = await sb.auth.getSession();
+    const r = await fetch("/api/instagram/start", { method:"POST", headers:{ Authorization:"Bearer " + session.access_token } });
+    const j = await r.json();
+    if (!r.ok || !j.url) throw new Error("start");
+    location.href = j.url;          // ir a Meta para autorizar
+  } catch (e) { b.disabled = false; toast("No se pudo iniciar la conexión. Intenta de nuevo.", true); }
+};
+
+/* Mensaje al volver desde Meta (?ig=ok / ?ig=error&reason=...) */
+function handleIgReturn(){
+  const q = new URLSearchParams(location.search), st = q.get("ig");
+  if (!st) return;
+  const why = {
+    cancelled: "Cancelaste la conexión.",
+    no_account: "No encontramos una cuenta profesional de Instagram vinculada a una página de Facebook.",
+    already_used: "Esa cuenta de Instagram ya está conectada a otra tienda.",
+    state: "La sesión de conexión expiró. Intenta de nuevo."
+  };
+  if (st === "ok") toast("Instagram conectado ✅");
+  else toast(why[q.get("reason")] || "No se pudo conectar Instagram. Intenta de nuevo.", true);
+  history.replaceState(null, "", location.pathname);
+}
 
 /* ---------- Ajustes ---------- */
 function fillSettings(){
