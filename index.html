@@ -30,6 +30,10 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;heigh
 h1{font-size:clamp(32px,9vw,46px);line-height:1.08;font-weight:800}
 .hero p{color:var(--mut);margin:16px 0 24px;font-size:17px}
 .hero .btn{margin-bottom:10px}
+.video{margin-top:22px}
+.video h2{font-size:20px;margin-bottom:12px}
+.vbox{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .note{font-size:13px;color:var(--mut)}
 /* demo */
 .demo{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:28px 0}
@@ -85,6 +89,10 @@ input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--t
     <p>MundoConnect lee los comentarios de tus publicaciones y Reels, detecta quién quiere comprar y le escribe por DM con un botón directo a tu WhatsApp.</p>
     <button class="btn p w" data-open="signup">Probar 7 días gratis</button>
     <p class="note">Sin tarjeta. Después $15 USD/mes. Cancela cuando quieras.</p>
+    <div class="video" id="video" hidden>
+      <h2>Mira cómo funciona en 15 segundos</h2>
+      <div class="vbox" id="vbox"></div>
+    </div>
   </div>
 
   <div class="demo" aria-label="Ejemplo de cómo funciona">
@@ -150,9 +158,8 @@ input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--t
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 /* ====== CONFIGURA ESTOS DOS VALORES (Supabase > Project Settings > API) ====== */
-const SUPABASE_URL = "https://uazlnsaihognyuhmvgjl.supabase.co
-";
-const SUPABASE_ANON_KEY= "sb_publishable_3Cf8AbVVuslTwYVHWGYNyg_n98mWgyS";
+const SUPABASE_URL = "PEGA_AQUI_TU_PROJECT_URL";
+const SUPABASE_ANON_KEY = "PEGA_AQUI_TU_ANON_PUBLIC_KEY";
 /* =============================================================================== */
 
 const $ = id => document.getElementById(id);
@@ -214,6 +221,36 @@ $("forgot").onclick = async () => {
 
 /* Si ya hay sesión, ir directo al panel */
 if (sb) sb.auth.getSession().then(({ data }) => { if (data.session) $("go") && (document.querySelector("header .btn").textContent = "Mi panel", document.querySelector("header .btn").onclick = () => location.href = "/panel.html"); });
+</script>
+<script>
+/* Video de presentación: la URL viene de la variable VIDEO_URL en Vercel (vía /api/config).
+   Si está vacía o no es de YouTube, no se muestra nada. */
+(function () {
+  function ytId(u) {
+    try {
+      var x = new URL(String(u).trim()), h = x.hostname.replace(/^(www|m)\./, ""), id = "", m;
+      if (h === "youtu.be") id = x.pathname.slice(1).split("/")[0];
+      else if (h === "youtube.com" || h === "youtube-nocookie.com") {
+        if (x.pathname === "/watch") id = x.searchParams.get("v") || "";
+        else if ((m = x.pathname.match(/^\/(embed|shorts|live)\/([\w-]{11})/))) id = m[2];
+      }
+      return /^[\w-]{11}$/.test(id) ? id : "";
+    } catch (e) { return ""; }
+  }
+  fetch("/api/config").then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
+    var id = c && c.videoUrl ? ytId(c.videoUrl) : "";
+    if (!id) return;
+    var f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/" + id + "?rel=0&modestbranding=1&playsinline=1";
+    f.title = "Mira cómo funciona MundoConnect en 15 segundos";
+    f.loading = "lazy";
+    f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    f.referrerPolicy = "strict-origin-when-cross-origin";
+    f.allowFullscreen = true;
+    document.getElementById("vbox").appendChild(f);
+    document.getElementById("video").hidden = false;
+  }).catch(function () {});
+})();
 </script>
 </body>
 </html>
