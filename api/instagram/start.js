@@ -10,7 +10,12 @@ const SITE = (process.env.SITE_URL || "https://mundoconnect.vercel.app").replace
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") return res.status(405).end();
-  if (!META_APP_ID || !META_APP_SECRET || !META_CONFIG_ID) return res.status(500).json({ error: "config" });
+  const need = { META_APP_ID, META_APP_SECRET, META_CONFIG_ID, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY };
+  const missing = Object.keys(need).filter(k => !need[k]);
+  if (missing.length) {
+    console.error("start: faltan variables de entorno:", missing.join(", "));
+    return res.status(500).json({ error: "config", missing });
+  }
 
   const jwt = (req.headers.authorization || "").replace(/^Bearer /, "");
   if (!jwt) return res.status(401).json({ error: "auth" });
@@ -19,7 +24,10 @@ module.exports = async (req, res) => {
   const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
     headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${jwt}` },
   });
-  if (!r.ok) return res.status(401).json({ error: "auth" });
+  if (!r.ok) {
+    console.error("start: Supabase /auth/v1/user respondió", r.status, (await r.text()).slice(0, 300));
+    return res.status(401).json({ error: "auth" });
+  }
   const user = await r.json();
   if (!user.id) return res.status(401).json({ error: "auth" });
 
